@@ -1,0 +1,19 @@
+import 'package:injectable/injectable.dart';
+
+import '../../domain/entities/user_entity.dart';
+import '../models/user_model.dart';
+
+/// Maps data-layer [UserModel] DTOs into domain-layer [UserEntity] objects.
+@lazySingleton
+class UserMapper {
+  const UserMapper();
+
+  UserEntity toEntity(UserModel model) {
+    return UserEntity(
+      id: model.id,
+      email: model.email,
+      name: model.name,
+      token: model.token,
+    );
+  }
+}
