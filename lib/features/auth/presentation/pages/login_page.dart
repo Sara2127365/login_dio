@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:login_dio/core/di/injection.dart';
 import 'package:login_dio/core/styles/color_manager.dart';
 import 'package:login_dio/features/auth/presentation/cubit/login_cubit.dart';
 import 'package:login_dio/features/auth/presentation/cubit/login_state.dart';
 import 'package:login_dio/features/auth/presentation/widgets/login_form.dart';
+import 'package:login_dio/features/home/presentation/pages/home_screen.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
@@ -11,7 +13,7 @@ class LoginPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => LoginCubit(),
+      create: (_) => getIt<LoginCubit>(),
       child: const _LoginView(),
     );
   }
@@ -36,6 +38,11 @@ class _LoginView extends StatelessWidget {
               SnackBar(
                 content: Text('Welcome, ${state.user.email}'),
                 backgroundColor: ColorManager.success,
+              ),
+            );
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute<void>(
+                builder: (_) => HomeScreen(user: state.user),
               ),
             );
           } else if (state is LoginFailure) {

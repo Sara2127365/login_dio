@@ -1,17 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
 import 'package:login_dio/core/result/result.dart';
-import 'package:login_dio/features/auth/data/models/login_request_model.dart';
 import 'package:login_dio/features/auth/domain/entities/user_entity.dart';
+import 'package:login_dio/features/auth/domain/usecases/login_usecase.dart';
 import 'package:login_dio/features/auth/presentation/cubit/login_state.dart';
 
-typedef LoginHandler = Future<Result<UserEntity>> Function(
-  LoginRequestModel request,
-);
-
+@injectable
 class LoginCubit extends Cubit<LoginState> {
-  final LoginHandler? onLogin;
+  final LoginUseCase _loginUseCase;
 
-  LoginCubit({this.onLogin}) : super(const LoginInitial());
+  LoginCubit(this._loginUseCase) : super(const LoginInitial());
 
   Future<void> login({
     required String email,
@@ -19,30 +17,12 @@ class LoginCubit extends Cubit<LoginState> {
   }) async {
     emit(const LoginLoading());
 
-    final request = LoginRequestModel(
-      email: email.trim(),
-      password: password,
+    final result = await _loginUseCase(
+      LoginParams(
+        email: email.trim(),
+        password: password,
+      ),
     );
-
-    final handler = onLogin;
-    if (handler == null) {
-      await Future<void>.delayed(const Duration(milliseconds: 600));
-      if (isClosed) return;
-
-      emit(
-        LoginSuccess(
-          UserEntity(
-            id: '1',
-            email: request.email,
-            name: request.email.split('@').first,
-            token: '',
-          ),
-        ),
-      );
-      return;
-    }
-
-    final result = await handler(request);
     if (isClosed) return;
 
     switch (result) {

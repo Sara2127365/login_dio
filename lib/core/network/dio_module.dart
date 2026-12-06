@@ -17,6 +17,7 @@ abstract class NetworkModule {
       ),
     );
     dio.interceptors.add(apiInterceptor);
+
     return dio;
   }
 }

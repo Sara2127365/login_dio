@@ -1,3 +1,6 @@
+import 'dart:developer';
+
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:login_dio/features/auth/domain/repositories/auth_repository.dart';
 
@@ -30,8 +33,16 @@ class AuthRepositoryImpl implements AuthRepository {
       return Success(_userMapper.toEntity(userModel));
     } on ServerException catch (e) {
       return Error(ServerFailure(e.message));
-    } catch (_) {
-      return const Error(ServerFailure('Unexpected error occurred.'));
+    } catch (e, stackTrace) {
+      if (kDebugMode) {
+        log(
+          'Unexpected login error: $e',
+          name: 'AUTH REPO',
+          error: e,
+          stackTrace: stackTrace,
+        );
+      }
+      return Error(ServerFailure('Unexpected error: $e'));
     }
   }
 }
